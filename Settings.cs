@@ -10,7 +10,7 @@ namespace CollegeEducatedAutoEngineer
         /// <summary>Settings.xml layout version. A file older than CurrentSettingsVersion gets the settings listed in Load reset to their defaults once.</summary>
         public int SettingsVersion = 0;
 
-        internal const int CurrentSettingsVersion = 8;
+        internal const int CurrentSettingsVersion = 9;
 
         // ---- Overspeed ----
 
@@ -245,9 +245,10 @@ namespace CollegeEducatedAutoEngineer
 
         /// <summary>
         /// The slip guard and its sanding also look after a locomotive driven by hand (the game keeps its auto engineer enabled while off duty).
-        /// Off: manual driving is left to the player, so the wheels can be slipped on purpose. Only matters with the slip guard or sanding on.
+        /// Off (the default from 1.7.7): manual driving is left to the player, so the wheels can be slipped on purpose and the throttle is never
+        /// pulled back. Only matters with the slip guard or sanding on.
         /// </summary>
-        public bool SlipGuardManual = true;
+        public bool SlipGuardManual = false;
 
         /// <summary>The slip guard keeps the tractive effort at this fraction of what the driver wheels carry before they slip. Settings.xml only.</summary>
         public float SlipMargin = 0.92f;
@@ -459,6 +460,7 @@ namespace CollegeEducatedAutoEngineer
                             loaded.DieselNotchGuard = d.DieselNotchGuard;
                         }
                         if (loaded.SettingsVersion < 8) loaded.SlipSandMaxMph = d.SlipSandMaxMph;   // 1.4.3: 25 (it was 15 in 1.4.0 to 1.4.2)
+                        if (loaded.SettingsVersion < 9) loaded.SlipGuardManual = d.SlipGuardManual;   // 1.7.7: off (manual driving is left alone; it was on)
                         loaded.SettingsVersion = CurrentSettingsVersion;
                         try { using (var w = File.Create(path)) serializer.Serialize(w, loaded); }
                         catch (Exception) { /* the next settings change saves it */ }

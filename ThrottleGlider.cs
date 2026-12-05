@@ -68,6 +68,14 @@ namespace CollegeEducatedAutoEngineer
             ThrottleState info = BrakeFix.ThrottleInfo(_ae);
             if (info == null || !info.HasLast) return;
 
+            // The engineer is enabled but off duty while the locomotive is driven by hand (Run is false): the lever is the player's. Without this
+            // the glider went on easing the lever to the engineer's last target for up to StaleSeconds after the player took over.
+            if (!_ae.Run)
+            {
+                info.Gliding = false;
+                return;
+            }
+
             if (Time.time - info.LastTime > StaleSeconds)
             {
                 info.Gliding = false;

@@ -27,31 +27,54 @@ namespace CollegeEducatedAutoEngineer
 
         private const float GradeBlendBandPercent = 0.5f; // eases back to stock over this much grade below the limit
 
-        private static readonly ConditionalWeakTable<SteamLocomotive, AutoEngineer> Engineers =
-            new ConditionalWeakTable<SteamLocomotive, AutoEngineer>();
+        private static readonly ConditionalWeakTable<BaseLocomotive, AutoEngineer> Engineers =
+            new ConditionalWeakTable<BaseLocomotive, AutoEngineer>();
+
+        // BaseLocomotive.FindMuSourceLocomotive (internal): the locomotive an MU'd locomotive takes its throttle from.
+        private static readonly MethodInfo MFindMuSource = AccessTools.Method(typeof(BaseLocomotive), "FindMuSourceLocomotive");
+
+        private static AutoEngineer EngineerOf(BaseLocomotive loco)
+        {
+            if (loco == null) return null;
+            AutoEngineer ae;
+            if (Engineers.TryGetValue(loco, out ae) && ae != null) return ae;
+            ae = loco.GetComponent<AutoEngineer>();
+            if (ae == null)
+            {
+                foreach (var candidate in UnityEngine.Object.FindObjectsOfType<AutoEngineer>())
+                {
+                    if (candidate.Locomotive == loco) { ae = candidate; break; }
+                }
+            }
+            if (ae == null) return null;
+            Engineers.Remove(loco);
+            Engineers.Add(loco, ae);
+            return ae;
+        }
+
+        /// <summary>
+        /// The engineer that is driving this locomotive, or null when nobody is (it is driven by hand). The game also asks a steam locomotive
+        /// that is MU'd to a lead for its cutoff (BaseLocomotive.PeriodicUpdateForMu), so a hand-driven MU consist would have had its trailing
+        /// locomotives' cutoff shortened too: the engineer of the MU source counts. A locomotive left alone here gets the game's own cutoff.
+        /// </summary>
+        private static AutoEngineer DrivingEngineer(SteamLocomotive loco)
+        {
+            AutoEngineer own = EngineerOf(loco);
+            if (own != null && own.Run) return own;
+            if (MFindMuSource == null) return null;
+            BaseLocomotive source;
+            try { source = MFindMuSource.Invoke(loco, null) as BaseLocomotive; }
+            catch (Exception) { return null; }   // no set (being placed) or an unreadable consist: nobody is known to be driving
+            AutoEngineer lead = source != null && source != loco ? EngineerOf(source) : null;
+            return lead != null && lead.Run ? lead : null;
+        }
 
         /// <summary>
         /// Steepest uphill grade (percent, positive = uphill) under the train or just ahead of it.
         /// Returns 0 if it cannot be determined, which keeps the tuned cutoff (the speed guard still applies).
         /// </summary>
-        private static float UphillGradePercent(SteamLocomotive loco)
+        private static float UphillGradePercent(AutoEngineer ae)
         {
-            AutoEngineer ae;
-            if (!Engineers.TryGetValue(loco, out ae) || ae == null)
-            {
-                ae = loco.GetComponent<AutoEngineer>();
-                if (ae == null)
-                {
-                    foreach (var candidate in UnityEngine.Object.FindObjectsOfType<AutoEngineer>())
-                    {
-                        if (candidate.Locomotive == loco) { ae = candidate; break; }
-                    }
-                }
-                if (ae == null) return 0f;
-                Engineers.Remove(loco);
-                Engineers.Add(loco, ae);
-            }
-
             var targets = BrakeFix.TargetsOf(ae);
             if (targets == null) return 0f;
             // The logs show uphill as a negative grade.
@@ -66,9 +89,13 @@ namespace CollegeEducatedAutoEngineer
             float mph = Mathf.Abs(velocityMps) * MpsToMph;
             if (mph <= BlendStartMph) return stock;
 
+            // Only for a locomotive an engineer is driving: by hand (or MU'd to a hand-driven lead) it keeps the game's cutoff.
+            AutoEngineer driver = DrivingEngineer(loco);
+            if (driver == null) return stock;
+
             // Steep climbs: hand back to the stock cutoff (full blend back by the configured grade).
             float limit = Mathf.Max(0.5f, Main.Settings.CutoffRevertGradePercent);
-            float grade = UphillGradePercent(loco);
+            float grade = UphillGradePercent(driver);
             float keepTuned = 1f - Mathf.InverseLerp(limit - GradeBlendBandPercent, limit, grade);
             if (keepTuned <= 0f) return stock;
 

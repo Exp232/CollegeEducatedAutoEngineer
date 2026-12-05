@@ -35,7 +35,7 @@ namespace CollegeEducatedAutoEngineer
 
         internal static void Tick(AutoEngineer ae)
         {
-            if (!Main.Settings.HillStartSpoolUp || !ae.WaitingForBrakes) return;
+            if (!Main.Settings.HillStartSpoolUp || !ae.Run || !ae.WaitingForBrakes) return;   // not while the locomotive is driven by hand
             var loco = ae.Locomotive;
             if (loco == null || loco.set == null || StallGuard.IsLatched(ae)) return;
 

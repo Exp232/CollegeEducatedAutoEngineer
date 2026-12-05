@@ -77,7 +77,7 @@ namespace CollegeEducatedAutoEngineer
                     b.AddFieldToggle("Slip guard", () => s.SlipGuard, v => { s.SlipGuard = v; Save(); });
                     Note(b, "Holds the throttle just under what the driver wheels can carry. If they slip anyway, the throttle comes down until they grip and then settles a little lower. Uses Wheelslip Prototype's weather, sand and rail wear when it is installed.");
                     b.AddFieldToggle("Slip guard in manual driving", () => s.SlipGuardManual, v => { s.SlipGuardManual = v; Save(); });
-                    Note(b, "The slip guard and its sanding also work while you drive by hand. Switch off to have manual driving left entirely to you (to slip the wheels on purpose); the engineer keeps them.");
+                    Note(b, "Off (the default): when you drive by hand the mod does not touch your throttle or sand. On: the slip guard and its sanding also work while you drive by hand, and hold your throttle at what the wheels can carry.");
                     b.AddFieldToggle("Sanding", () => s.SlipSand, v => { s.SlipSand = v; Save(); });
                     Note(b, "Needs Wheelslip Prototype with its \"Include AutoEngineer\" option on. The engineer sands after a slip, when the train's tonnage on the grade needs it, and on a wet rail; never with the throttle shut.");
                     b.AddFieldToggle("Avoid car wheel lock", () => s.WagonLockGuard, v => { s.WagonLockGuard = v; Save(); });

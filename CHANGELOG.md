@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.7
+
+- **Manual driving is left alone.** A report said the engineer sometimes "pulled the throttle back to be more efficient" while a locomotive was driven by hand, usually under about 9 mph. The game keeps the engineer attached to a locomotive you drive yourself (it only sets `Run` to false), so every per-frame hook of this mod kept running. Three things reached the player's controls or the locomotive's behaviour:
+  - **Slip guard in manual driving** (`SlipGuardManual`) was on by default: below the ceiling it works out from the wheels' grip, it wrote the player's throttle down (and sanded). It is now **off by default**, and the saved value is reset to off once (`SettingsVersion` 9). Switch it on in the settings window to have it back.
+  - **Shorter cutoff** also shortened the cutoff of steam locomotives MU'd behind a hand-driven lead, because the game asks the same method for an MU locomotive's reverser. The tuning blends in between 5 and 10 mph, which fits the report, and reads as less power for the same throttle. It now only applies where an engineer is driving the locomotive (or the lead it is MU'd to); otherwise the game's own cutoff stands.
+  - **The throttle glider** went on easing the lever toward the engineer's last target for up to 1.5 s after the player took over. It now stops the moment the engineer is off duty. The hill-start spool-up also checks that the engineer is running.
+- Unchanged and not touching the controls: the stall guard and the direction-change pause already stood down in manual driving, and the rollout-controller filters only run inside the engineer's own speed loop. The physics options (starting resistance, realistic fuel use, time-warp fuel) apply to every train, hand-driven or not, as before; they never move a lever.
+
 ## 1.7.6
 
 - **Water stop leaves Train Orders alone.** While QbanRambo's Train Orders is running an engine's orders, the water stop no longer takes it over. At Bryson it had pulled a light engine that Train Orders was taking to refuel off to the water column and then put it back on Road orders, in the middle of Train Orders' refuel. Train Orders' own refuel orders take the water instead. The check reads Train Orders' orders from the locomotive (no dependency on the mod), and the log says once per engine that it is leaving it to Train Orders.
